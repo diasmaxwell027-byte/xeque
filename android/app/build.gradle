@@ -1,0 +1,55 @@
+plugins { id 'com.android.application' }
+
+def web = rootProject.file('..')
+def keys = new Properties()
+def keysFile = rootProject.file('keystore.properties')
+if (keysFile.exists()) keysFile.withInputStream { keys.load(it) }
+
+android {
+    namespace = 'app.xeque.xadrez'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'app.xeque.xadrez'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 2
+        versionName = '1.1'
+        // Servidor já embutido no app: ./gradlew assembleRelease -PserverUrl=https://seu-site.com
+        buildConfigField 'String', 'SERVER_URL', "\"${project.findProperty('serverUrl') ?: ''}\""
+    }
+    buildFeatures { buildConfig = true }
+    signingConfigs {
+        if (keysFile.exists()) release {
+            storeFile = rootProject.file(keys.storeFile); storePassword = keys.storePassword
+            keyAlias = keys.keyAlias; keyPassword = keys.keyPassword
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keysFile.exists()) signingConfig = signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('web')
+}
+
+// O app leva o site dentro dele, para jogar sem internet. Rode "npm install" antes.
+def copyWeb = tasks.register('copyWeb', Sync) {
+    into layout.buildDirectory.dir('web/www')
+    from("$web/public")
+    from("$web/LICENSE")
+    into('vendor') {
+        from("$web/node_modules/chess.js/dist/esm/chess.js")
+        from("$web/node_modules/stockfish/bin") { include 'stockfish-19-lite-single.*' }
+    }
+}
+tasks.named('preBuild') { dependsOn copyWeb }
+
+dependencies {
+    implementation 'androidx.credentials:credentials:1.5.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+}

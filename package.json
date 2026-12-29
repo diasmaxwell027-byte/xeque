@@ -1,0 +1,25 @@
+{
+  "name": "xeque",
+  "version": "1.0.0",
+  "description": "Xadrez online com login, partidas ao vivo e revisão com Stockfish 19",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "chess.js": "^1.4.0",
+    "express": "^5.3.0",
+    "google-auth-library": "^11.4.1",
+    "nodemailer": "^11.4.1",
+    "pg": "^8.23.1",
+    "stockfish": "^19.0.2",
+    "ws": "^8.23.4"
+  }
+}
